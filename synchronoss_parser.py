@@ -35,8 +35,7 @@ def show_info():
                        "To begin processing please select the unzipped Synchronoss return",
         "author": "Pathfinder Labs",
         "created": "2026-02-05",
-        "last_updated": "2026-08-16",
-        "version": "1.2.2",
+        "version": "1.3",
         "dataType": "data",
         "usage": "synchronoss_parser.py run <directory>\nsynchronoss_parser.py info",
         "notes": "Handles TXT, CSV and XLSX files",
@@ -234,8 +233,9 @@ def get_text_messages(root_path, meta: dict, activities: list):
         for filename in batch:
             # The messages are stored in folders that are named after the date the messages were sent or received
             date = pathlib.Path(filename).parent.name
-            # Skip empty files
+            # Skip empty files and send message to Paradigm log file that they were not parsed
             if os.path.getsize(filename) == 0:
+                logging.info(f'File: {filename} was not parsed. File is empty')
                 continue
             with open(os.path.join(root_path, filename), 'r', encoding='utf-8') as fd:
                 msg = fd.read()
@@ -526,7 +526,7 @@ def main(argv: List[str]) -> int:
                 if 'out' == pathlib.Path(root_folder).parent.name:
                     get_text_messages(root_folder, meta, activities)
             # Capture new format using CSV files instead of TXT files
-            if 'messages' in root_folder:
+            elif 'messages' in root_folder:
                 get_csv_messages(root_folder, meta, summary, activities, uniqueUsers)
 
             # Review the files found in each root_folder looking for vCard (Contact Cards) files.
